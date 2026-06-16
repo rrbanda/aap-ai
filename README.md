@@ -32,7 +32,7 @@ The LLM backend is provided by [LlamaStack](https://github.com/meta-llama/llama-
 ### 1. Deploy Dev Spaces (Cluster Admin)
 
 ```bash
-oc login https://api.cluster-4l6x6.4l6x6.sandbox1213.opentlc.com:6443 -u admin -p MTUwNTY2NDE3
+oc login https://api.cluster-4l6x6.4l6x6.sandbox1213.opentlc.com:6443 -u admin -p <CLUSTER_ADMIN_PASSWORD>
 
 # Install operator and create instance
 oc apply -f deploy/devspaces-subscription.yaml

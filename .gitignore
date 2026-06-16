@@ -1,0 +1,27 @@
+# Secrets and credentials
+*.env
+.env.*
+credentials.json
+secrets.yaml
+kubeconfig
+.kube/
+
+# Ansible artifacts
+*.retry
+*.log
+
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# Molecule
+.molecule/
+.cache/
+
+# IDE
+.idea/
+.vscode/
+*.swp
+*.swo

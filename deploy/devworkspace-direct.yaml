@@ -1,0 +1,61 @@
+---
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: admin-devspaces
+  annotations:
+    che.eclipse.org/username: admin
+  labels:
+    app.kubernetes.io/part-of: che.eclipse.org
+    app.kubernetes.io/component: workspaces-namespace
+---
+apiVersion: workspace.devfile.io/v1alpha2
+kind: DevWorkspace
+metadata:
+  name: aap-ai-goose
+  namespace: admin-devspaces
+spec:
+  started: true
+  routingClass: che
+  template:
+    projects:
+      - name: aap-ai
+        git:
+          remotes:
+            origin: https://github.com/rrbanda/aap-ai.git
+    components:
+      - name: tools
+        container:
+          image: quay.io/rbrhssa/mcp-skills:latest
+          memoryLimit: 4Gi
+          memoryRequest: 1Gi
+          cpuLimit: "2"
+          cpuRequest: 500m
+          mountSources: true
+          env:
+            - name: GOOSE_PROVIDER
+              value: openai
+            - name: GOOSE_MODEL
+              value: gemini/models/gemini-2.5-flash
+            - name: OPENAI_BASE_URL
+              value: https://llamastack-llamastack.apps.cluster-4l6x6.4l6x6.sandbox1213.opentlc.com/v1
+            - name: OPENAI_API_KEY
+              value: no-key-needed
+            - name: GOOSE_MODE
+              value: auto
+            - name: GOOSE_CONTEXT_STRATEGY
+              value: summarize
+            - name: XDG_STATE_HOME
+              value: /tmp/.local/state
+    commands:
+      - id: install-goose-extension
+        exec:
+          component: tools
+          commandLine: >-
+            code --install-extension /opt/extensions/vscode-goose.vsix 2>/dev/null ||
+            /checode/checode-linux-libc/bin/remote-cli/code --install-extension /opt/extensions/vscode-goose.vsix 2>/dev/null ||
+            echo "Goose extension not bundled, skipping"
+          workingDir: ${PROJECT_SOURCE}
+    events:
+      postStart:
+        - install-goose-extension

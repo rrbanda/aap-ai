@@ -27,7 +27,7 @@ spec:
     defaultComponents:
       - name: tooling
         container:
-          image: quay.io/devspaces/udi:latest
+          image: registry.redhat.io/devspaces/udi-rhel9@sha256:3dc76ad29db2b9d6a1e86738ab070726b23db5bfd371967e70203913d86a905e
           memoryLimit: 4Gi
           cpuLimit: "2"
     defaultEditor: che-incubator/che-code/latest
