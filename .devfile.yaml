@@ -1,0 +1,138 @@
+schemaVersion: 2.2.2
+metadata:
+  name: aap-ai-goose
+  displayName: Ansible + Goose AI Agent
+  description: OpenShift Dev Spaces workspace for AI-assisted Ansible content development using Goose
+  tags:
+    - ansible
+    - ai
+    - goose
+  version: 1.0.0
+
+components:
+  - name: tooling
+    container:
+      image: quay.io/devspaces/udi:latest
+      memoryLimit: 4Gi
+      memoryRequest: 2Gi
+      cpuLimit: '2'
+      cpuRequest: '1'
+      mountSources: true
+      env:
+        - name: GOOSE_PROVIDER
+          value: openai
+        - name: GOOSE_MODEL
+          value: gemini/models/gemini-2.5-flash
+        - name: OPENAI_BASE_URL
+          value: https://llamastack-llamastack.apps.cluster-4l6x6.4l6x6.sandbox1213.opentlc.com/v1
+        - name: OPENAI_API_KEY
+          value: no-key-needed
+        - name: GOOSE_MODE
+          value: auto
+        - name: GOOSE_CONTEXT_STRATEGY
+          value: summarize
+      endpoints:
+        - name: terminal
+          targetPort: 3000
+          exposure: internal
+
+commands:
+  - id: install-goose
+    exec:
+      label: "1. Install Goose CLI"
+      component: tooling
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: |
+        echo "=== Installing Goose CLI ==="
+        curl -fsSL https://github.com/aaif-goose/goose/releases/download/stable/download_cli.sh | bash
+        echo ""
+        echo "=== Goose installed successfully ==="
+        goose --version
+      group:
+        kind: build
+        isDefault: false
+
+  - id: install-ansible
+    exec:
+      label: "2. Install Ansible Tools"
+      component: tooling
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: |
+        echo "=== Installing Ansible and tools ==="
+        pip install --user ansible ansible-lint molecule yamllint
+        echo ""
+        echo "=== Ansible tools installed ==="
+        ansible --version
+      group:
+        kind: build
+        isDefault: false
+
+  - id: configure-goose
+    exec:
+      label: "3. Verify Goose Configuration"
+      component: tooling
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: |
+        echo "=== Goose Configuration (auto-configured via env vars) ==="
+        echo "Provider: $GOOSE_PROVIDER"
+        echo "Model: $GOOSE_MODEL"
+        echo "LlamaStack URL: $OPENAI_BASE_URL"
+        echo ""
+        echo "=== Testing LlamaStack connectivity ==="
+        curl -s "$OPENAI_BASE_URL/models" | python3 -c "import sys,json; d=json.load(sys.stdin); print(f'Available models: {len(d[\"data\"])}')" 2>/dev/null || echo "WARNING: Cannot reach LlamaStack API"
+        echo ""
+        echo "=== Goose is ready to use ==="
+      group:
+        kind: run
+        isDefault: false
+
+  - id: goose-session
+    exec:
+      label: "4. Start Goose Session"
+      component: tooling
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: |
+        goose session
+      group:
+        kind: run
+        isDefault: true
+
+  - id: goose-ansible-playbook
+    exec:
+      label: "5. Generate Ansible Playbook (Recipe)"
+      component: tooling
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: |
+        goose run --recipe recipes/ansible-playbook.yaml
+      group:
+        kind: run
+        isDefault: false
+
+  - id: goose-ansible-role
+    exec:
+      label: "6. Create Ansible Role (Recipe)"
+      component: tooling
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: |
+        goose run --recipe recipes/ansible-role.yaml
+      group:
+        kind: run
+        isDefault: false
+
+  - id: lint-playbooks
+    exec:
+      label: "7. Lint Playbooks"
+      component: tooling
+      workingDir: ${PROJECT_SOURCE}
+      commandLine: |
+        ansible-lint playbooks/ || true
+        echo ""
+        echo "To fix issues with Goose: goose run --recipe recipes/ansible-lint-fix.yaml"
+      group:
+        kind: run
+        isDefault: false
+
+events:
+  postStart:
+    - install-goose
+    - install-ansible

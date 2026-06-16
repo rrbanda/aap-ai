@@ -1,0 +1,110 @@
+---
+- name: Deploy and configure nginx web server
+  hosts: webservers
+  become: true
+  gather_facts: true
+
+  vars:
+    nginx_packages:
+      - nginx
+      - nginx-mod-stream
+    nginx_service: nginx
+    nginx_conf_dir: /etc/nginx
+    nginx_vhost_dir: "{{ nginx_conf_dir }}/conf.d"
+    nginx_worker_processes: auto
+    nginx_worker_connections: 1024
+    firewall_ports:
+      - 80/tcp
+      - 443/tcp
+
+  pre_tasks:
+    - name: Validate target OS family
+      ansible.builtin.assert:
+        that:
+          - ansible_os_family == "RedHat"
+          - ansible_distribution_major_version | int >= 8
+        fail_msg: "This playbook targets RHEL 8+ only"
+      tags:
+        - validation
+
+  tasks:
+    - name: Install nginx packages
+      tags:
+        - install
+        - packages
+      block:
+        - name: Ensure nginx packages are installed
+          ansible.builtin.dnf:
+            name: "{{ nginx_packages }}"
+            state: present
+
+        - name: Ensure nginx service is enabled and started
+          ansible.builtin.systemd_service:
+            name: "{{ nginx_service }}"
+            state: started
+            enabled: true
+      rescue:
+        - name: Report installation failure
+          ansible.builtin.debug:
+            msg: "Failed to install or start nginx. Check package availability."
+
+    - name: Configure nginx
+      tags:
+        - configure
+      block:
+        - name: Deploy main nginx configuration
+          ansible.builtin.template:
+            src: templates/nginx.conf.j2
+            dest: "{{ nginx_conf_dir }}/nginx.conf"
+            owner: root
+            group: root
+            mode: "0644"
+            validate: nginx -t -c %s
+          notify:
+            - Reload nginx
+
+        - name: Deploy default virtual host
+          ansible.builtin.template:
+            src: templates/default-vhost.conf.j2
+            dest: "{{ nginx_vhost_dir }}/default.conf"
+            owner: root
+            group: root
+            mode: "0644"
+          notify:
+            - Reload nginx
+
+    - name: Configure firewall
+      tags:
+        - firewall
+      block:
+        - name: Ensure firewalld is running
+          ansible.builtin.systemd_service:
+            name: firewalld
+            state: started
+            enabled: true
+
+        - name: Open firewall ports for nginx
+          ansible.posix.firewalld:
+            port: "{{ item }}"
+            permanent: true
+            immediate: true
+            state: enabled
+          loop: "{{ firewall_ports }}"
+
+  post_tasks:
+    - name: Verify nginx is responding
+      ansible.builtin.uri:
+        url: "http://localhost:{{ http_port | default(80) }}"
+        status_code: 200
+      register: nginx_health
+      retries: 3
+      delay: 5
+      until: nginx_health.status == 200
+      tags:
+        - verify
+
+  handlers:
+    - name: Reload nginx
+      ansible.builtin.systemd_service:
+        name: "{{ nginx_service }}"
+        state: reloaded

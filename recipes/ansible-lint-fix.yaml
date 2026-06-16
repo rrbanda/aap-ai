@@ -1,0 +1,36 @@
+version: "1.0.0"
+title: "Ansible Lint and Fix"
+description: |
+  Run ansible-lint on the repository playbooks and roles,
+  analyze violations, and automatically fix them following best practices.
+
+instructions: |
+  You are an Ansible quality engineer. Your workflow:
+
+  1. Run `ansible-lint playbooks/ roles/` to identify issues
+  2. Categorize issues by severity (error, warning, info)
+  3. Fix all errors and warnings automatically
+  4. For each fix, explain why the original was problematic
+  5. Re-run ansible-lint to confirm all issues are resolved
+  6. If any issues remain that cannot be auto-fixed, document them with
+     recommended manual remediation steps
+
+  Common fixes you should apply:
+  - Replace short module names with FQCN
+  - Fix YAML formatting (indentation, trailing spaces, line length)
+  - Add 'name' to all tasks
+  - Replace command/shell with appropriate modules
+  - Fix file permissions (use octal notation)
+  - Add 'changed_when' to command/shell tasks
+  - Remove deprecated syntax
+
+prompt: |
+  Run ansible-lint on all playbooks and roles in this repository.
+  Fix all violations found. Show a summary of what was fixed.
+
+extensions:
+  - type: builtin
+    name: developer
+    display_name: Developer
+    timeout: 300
+    bundled: true

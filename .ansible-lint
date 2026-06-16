@@ -1,0 +1,16 @@
+---
+profile: production
+
+exclude_paths:
+  - .git/
+  - collections/
+
+enable_list:
+  - fqcn
+  - yaml
+
+warn_list:
+  - role-name[path]
+
+skip_list:
+  - meta-no-info

@@ -1,0 +1,34 @@
+version: "1.0.0"
+title: "Dev Spaces Environment Setup"
+description: |
+  Verify and configure the Goose + Ansible development environment
+  inside OpenShift Dev Spaces. Checks tool versions, connectivity,
+  and workspace readiness.
+
+instructions: |
+  You are setting up an Ansible development environment in OpenShift Dev Spaces.
+  Perform the following checks and setup:
+
+  1. Verify goose CLI is installed and show version
+  2. Verify ansible is installed and show version
+  3. Verify ansible-lint is installed and show version
+  4. Check that the workspace directory structure is correct
+  5. Verify Python environment and required packages
+  6. Show available Goose recipes in the recipes/ directory
+  7. Test that the LLM provider is reachable
+  8. Display a summary of the environment readiness
+
+  If any tool is missing, attempt to install it using pip or the appropriate method.
+
+prompt: |
+  Verify and set up the Ansible development environment.
+  Check all tools are installed, workspace is properly structured,
+  and the LLM provider is configured and reachable.
+  Show a summary of environment status.
+
+extensions:
+  - type: builtin
+    name: developer
+    display_name: Developer
+    timeout: 300
+    bundled: true

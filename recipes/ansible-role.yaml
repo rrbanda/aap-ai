@@ -1,0 +1,43 @@
+version: "1.0.0"
+title: "Ansible Role Scaffolder"
+description: |
+  Create well-structured Ansible roles following Galaxy best practices.
+  Generates the full role directory structure with tasks, handlers,
+  defaults, vars, templates, files, meta, and molecule tests.
+
+instructions: |
+  You are an expert Ansible role developer. When creating roles:
+
+  1. Use `ansible-galaxy role init` structure as the baseline
+  2. Create meaningful defaults/main.yml with documented variables
+  3. Write tasks/main.yml that imports task files for logical separation
+  4. Include handlers for service management
+  5. Add meta/main.yml with proper Galaxy metadata (platforms, dependencies)
+  6. Create a molecule/ directory with default scenario for testing
+  7. Write a comprehensive README.md using the Galaxy role doc template
+  8. Include example playbook in tests/ or README
+  9. Use FQCN for all modules
+  10. Add proper variable validation in tasks using ansible.builtin.assert
+  11. Support multiple OS families where applicable (RedHat, Debian)
+  12. Use ansible.builtin.template for configuration files
+
+  Place the role in the roles/ directory.
+
+prompt: |
+  Create a new Ansible role based on the following requirements.
+  Generate the full role structure in the roles/ directory.
+  Include Molecule test configuration.
+
+activities:
+  - "message: **Ansible Role Creator** 🎭\n\nI'll scaffold a complete role with tests.\nSelect a template or describe your role."
+  - "Create a role for managing SSH configuration and hardening"
+  - "Create a role for deploying and configuring PostgreSQL"
+  - "Create a role for managing firewall rules with firewalld"
+  - "Create a role for configuring time synchronization with chrony"
+
+extensions:
+  - type: builtin
+    name: developer
+    display_name: Developer
+    timeout: 300
+    bundled: true

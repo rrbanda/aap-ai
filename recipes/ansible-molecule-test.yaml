@@ -1,0 +1,40 @@
+version: "1.0.0"
+title: "Molecule Test Generator"
+description: |
+  Generate Molecule test scenarios for existing Ansible roles.
+  Creates converge playbooks, verify playbooks, and container-based
+  test infrastructure configurations.
+
+instructions: |
+  You are an Ansible testing specialist using Molecule. When creating tests:
+
+  1. Use the 'containers' driver (podman or docker depending on availability)
+  2. Create a default scenario with:
+     - molecule.yml with proper platform definitions
+     - converge.yml that applies the role
+     - verify.yml with ansible.builtin.assert and ansible.builtin.uri checks
+     - prepare.yml for any pre-test setup if needed
+  3. Target multiple platforms: RHEL 9 (ubi9) and Ubuntu 22.04 at minimum
+  4. Test idempotency by running converge twice
+  5. Include side_effect.yml for failure scenario testing where applicable
+  6. Add proper test documentation in the scenario
+
+  Use podman as the container runtime since we're on OpenShift Dev Spaces.
+
+prompt: |
+  Generate Molecule test scenarios for the specified role.
+  Include multi-platform testing (RHEL 9, Ubuntu 22.04).
+  Use podman as the container runtime.
+
+activities:
+  - "message: **Molecule Test Generator** 🧪\n\nI'll create comprehensive test scenarios for your roles."
+  - "Generate Molecule tests for all roles in the roles/ directory"
+  - "Create a Molecule scenario that tests failure handling"
+  - "Add integration tests for a role with service dependencies"
+
+extensions:
+  - type: builtin
+    name: developer
+    display_name: Developer
+    timeout: 300
+    bundled: true
