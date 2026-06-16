@@ -11,7 +11,7 @@ These manifests install and configure OpenShift Dev Spaces on your cluster.
 
 ```bash
 # Login to the cluster
-oc login https://api.cluster-4l6x6.4l6x6.sandbox1213.opentlc.com:6443 -u admin -p <CLUSTER_ADMIN_PASSWORD>
+oc login <YOUR_CLUSTER_API_URL> -u <admin_user> -p <password>
 
 # Install the Dev Spaces operator
 oc apply -f deploy/devspaces-subscription.yaml

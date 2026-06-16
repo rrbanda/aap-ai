@@ -16,7 +16,7 @@ components:
         - name: GOOSE_MODEL
           value: gemini/models/gemini-2.5-flash
         - name: OPENAI_BASE_URL
-          value: https://llamastack-llamastack.apps.cluster-4l6x6.4l6x6.sandbox1213.opentlc.com/v1
+          value: ${LLAMASTACK_URL:-https://your-llamastack-route/v1}
         - name: OPENAI_API_KEY
           value: no-key-needed
         - name: GOOSE_MODE

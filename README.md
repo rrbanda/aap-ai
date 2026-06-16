@@ -32,7 +32,7 @@ The LLM backend is provided by [LlamaStack](https://github.com/meta-llama/llama-
 ### 1. Deploy Dev Spaces (Cluster Admin)
 
 ```bash
-oc login https://api.cluster-4l6x6.4l6x6.sandbox1213.opentlc.com:6443 -u admin -p <CLUSTER_ADMIN_PASSWORD>
+oc login <YOUR_CLUSTER_API_URL> -u <admin_user> -p <password>
 
 # Install operator and create instance
 oc apply -f deploy/devspaces-subscription.yaml
@@ -45,10 +45,10 @@ oc apply -f deploy/devspaces-checluster.yaml
 Open the Dev Spaces dashboard and create a workspace from this Git repo:
 
 ```
-https://<devspaces-dashboard>/f?url=https://github.com/rrbanda/aap-ai
+https://<DEVSPACES_DASHBOARD_URL>/f?url=https://github.com/rrbanda/aap-ai
 ```
 
-The devfile automatically installs Goose CLI, Ansible tools, and configures the LlamaStack connection.
+The devfile automatically uses the `mcp-skills` image with Goose pre-installed, and configures the LlamaStack connection.
 
 ### 3. Start Developing Ansible Content
 
@@ -120,19 +120,19 @@ You: Run ansible-lint on all playbooks in this repository, fix any issues found,
 
 ## Configuration
 
-Goose is auto-configured via environment variables in the devfile:
+Goose is auto-configured via environment variables in the devfile. Update these values for your cluster:
 
 | Variable | Value | Purpose |
 |----------|-------|---------|
 | `GOOSE_PROVIDER` | `openai` | Use OpenAI-compatible API mode |
-| `GOOSE_MODEL` | `gemini/models/gemini-2.5-flash` | Best model available via LlamaStack |
-| `OPENAI_BASE_URL` | `https://llamastack-llamastack.apps.cluster-4l6x6.4l6x6.sandbox1213.opentlc.com/v1` | LlamaStack endpoint |
+| `GOOSE_MODEL` | `gemini/models/gemini-2.5-flash` | Model available via LlamaStack |
+| `OPENAI_BASE_URL` | `https://<YOUR_LLAMASTACK_ROUTE>/v1` | LlamaStack endpoint |
 | `OPENAI_API_KEY` | `no-key-needed` | LlamaStack handles auth centrally |
 
 ## Prerequisites
 
 - OpenShift 4.12+ cluster with Dev Spaces operator
-- LlamaStack running in `llamastack` namespace (already deployed on this cluster)
+- LlamaStack running and accessible via route
 - Basic familiarity with Ansible and OpenShift
 
 ## License

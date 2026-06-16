@@ -1,6 +1,6 @@
 provider: openai
 model: gemini/models/gemini-2.5-flash
-OPENAI_BASE_URL: https://llamastack-llamastack.apps.cluster-4l6x6.4l6x6.sandbox1213.opentlc.com/v1
+OPENAI_BASE_URL: https://<YOUR_LLAMASTACK_ROUTE>/v1
 OPENAI_API_KEY: no-key-needed
 
 extensions:

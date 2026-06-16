@@ -9,13 +9,13 @@ OpenShift Dev Spaces to develop Ansible automation content.
 > directly in their cloud development environment — no local setup, consistent
 > tooling, and an AI agent that understands Ansible best practices."
 
-## Cluster Details
+## Cluster Setup (Replace with your values)
 
 | Resource | URL |
 |----------|-----|
-| OpenShift Console | https://console-openshift-console.apps.cluster-4l6x6.4l6x6.sandbox1213.opentlc.com |
-| OpenShift API | https://api.cluster-4l6x6.4l6x6.sandbox1213.opentlc.com:6443 |
-| LlamaStack API | https://llamastack-llamastack.apps.cluster-4l6x6.4l6x6.sandbox1213.opentlc.com/v1 |
+| OpenShift Console | `https://<YOUR_CONSOLE_URL>` |
+| OpenShift API | `https://<YOUR_API_URL>:6443` |
+| LlamaStack API | `https://<YOUR_LLAMASTACK_ROUTE>/v1` |
 | LLM Model | `gemini/models/gemini-2.5-flash` (via LlamaStack proxy) |
 
 ## Pre-Demo Setup
@@ -23,36 +23,25 @@ OpenShift Dev Spaces to develop Ansible automation content.
 ### 1. Install OpenShift Dev Spaces (One-Time)
 
 ```bash
-# Login as cluster admin
-oc login https://api.cluster-4l6x6.4l6x6.sandbox1213.opentlc.com:6443 -u admin -p <CLUSTER_ADMIN_PASSWORD>
+oc login <YOUR_API_URL> -u <admin_user> -p <password>
 
-# Install the Dev Spaces operator
 oc apply -f deploy/devspaces-subscription.yaml
-
-# Wait for operator to be ready (2-3 minutes)
-oc get csv -n openshift-devspaces -w
-# Wait until PHASE shows "Succeeded"
-
-# Create the Dev Spaces instance
+# Wait ~3 minutes for operator
 oc apply -f deploy/devspaces-checluster.yaml
+# Wait ~5 minutes for Dev Spaces
 
-# Wait for Dev Spaces to become ready (3-5 minutes)
-oc get checluster devspaces -n openshift-devspaces -w
-# Wait until status shows "Available"
-
-# Get the Dev Spaces dashboard URL
+# Get the dashboard URL
 oc get route -n openshift-devspaces che -o jsonpath='{.spec.host}'
 ```
 
 ### 2. Verify LlamaStack is Running
 
 ```bash
-# Test the LlamaStack API from your local machine
-curl -s https://llamastack-llamastack.apps.cluster-4l6x6.4l6x6.sandbox1213.opentlc.com/v1/models \
+curl -s https://<YOUR_LLAMASTACK_ROUTE>/v1/models \
   | python3 -c "import sys,json; d=json.load(sys.stdin); print(f'Models available: {len(d[\"data\"])}')"
 
-# Quick smoke test — should return "Hello" or similar
-curl -s -X POST https://llamastack-llamastack.apps.cluster-4l6x6.4l6x6.sandbox1213.opentlc.com/v1/chat/completions \
+# Quick smoke test
+curl -s -X POST https://<YOUR_LLAMASTACK_ROUTE>/v1/chat/completions \
   -H 'Content-Type: application/json' \
   -d '{"model":"gemini/models/gemini-2.5-flash","messages":[{"role":"user","content":"Say hello"}],"max_tokens":50}'
 ```
@@ -62,14 +51,13 @@ curl -s -X POST https://llamastack-llamastack.apps.cluster-4l6x6.4l6x6.sandbox12
 Navigate to the Dev Spaces dashboard and create a workspace from this Git repo:
 
 ```
-https://<devspaces-dashboard>/f?url=https://github.com/rrbanda/aap-ai
+https://<DEVSPACES_DASHBOARD>/f?url=https://github.com/rrbanda/aap-ai
 ```
 
 The devfile will automatically:
-- Pull the Universal Developer Image (UDI)
-- Install Goose CLI
-- Install Ansible, ansible-lint, molecule, yamllint
+- Use the mcp-skills image (Goose pre-installed)
 - Configure Goose to use the LlamaStack endpoint (no API key needed)
+- Install the Goose VS Code extension
 
 ## Demo Flow
 
@@ -81,21 +69,14 @@ Show the Dev Spaces workspace:
 - Goose is auto-configured to use LlamaStack (no manual `goose configure` needed)
 
 ```bash
-# Show tools are ready
 goose --version
 ansible --version
-ansible-lint --version
 
-# Show Goose is configured via environment variables
 echo "Provider: $GOOSE_PROVIDER"
 echo "Model: $GOOSE_MODEL"
 echo "LlamaStack: $OPENAI_BASE_URL"
 
-# Show recipes available
 ls recipes/
-
-# Quick connectivity test
-curl -s "$OPENAI_BASE_URL/models" | python3 -c "import sys,json; d=json.load(sys.stdin); print(f'Connected to LlamaStack — {len(d[\"data\"])} models available')"
 ```
 
 ### Act 2: Interactive Playbook Development (5 min)
@@ -131,11 +112,7 @@ Put it in playbooks/deploy-postgresql.yml
 Show how recipes provide consistent, team-shareable workflows:
 
 ```bash
-# Generate a role using the recipe
 goose run --recipe recipes/ansible-role.yaml
-
-# When prompted, describe:
-# "Create a role for managing chrony NTP configuration on RHEL 9"
 ```
 
 **Key points to highlight:**
@@ -149,10 +126,8 @@ goose run --recipe recipes/ansible-role.yaml
 Demonstrate the lint-and-fix workflow:
 
 ```bash
-# First, show current lint status
 ansible-lint playbooks/
 
-# Then let Goose fix issues
 goose run --recipe recipes/ansible-lint-fix.yaml
 ```
 
@@ -166,7 +141,6 @@ goose run --recipe recipes/ansible-lint-fix.yaml
 Show how this same workflow runs in CI/CD:
 
 ```bash
-# Headless mode - no interaction needed
 goose run -t "Run ansible-lint on playbooks/ and fix all violations. \
   Output a summary of changes made."
 ```
@@ -183,7 +157,6 @@ goose run -t "Run ansible-lint on playbooks/ and fix all violations. \
 |------|---------|----------|
 | Setup verification | `goose --version && ansible --version` | 30s |
 | Show config | `echo $GOOSE_MODEL` | 10s |
-| Connectivity test | `curl -s $OPENAI_BASE_URL/models \| ...` | 10s |
 | Start session | `goose session` | 5s |
 | Generate playbook | (interactive prompt) | 3-4 min |
 | Run recipe | `goose run --recipe recipes/ansible-role.yaml` | 2-3 min |
@@ -225,7 +198,7 @@ goose run -t "Run ansible-lint on playbooks/ and fix all violations. \
 |-------|-----|
 | Goose not found | `export PATH=$HOME/.local/bin:$PATH` |
 | "Connection refused" to LlamaStack | Check route: `oc get route -n llamastack` |
-| Empty/null model response | Switch model to `gemini/models/gemini-2.5-flash` (2.5-pro has thinking-token issues) |
+| Empty/null model response | Use `gemini/models/gemini-2.5-flash` (2.5-pro has thinking-token issues) |
 | ansible-lint not found | `pip install --user ansible-lint` |
 | Slow responses | `gemini-2.5-flash` is fast; if slow, check LlamaStack pod health |
 | Recipe not found | Ensure CWD is project root: `cd ${PROJECT_SOURCE}` |
