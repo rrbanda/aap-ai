@@ -1,7 +1,8 @@
 provider: openai
-model: gemini/models/gemini-2.5-flash
-OPENAI_BASE_URL: https://<YOUR_LLAMASTACK_ROUTE>/v1
-OPENAI_API_KEY: no-key-needed
+OPENAI_API_KEY: ${MAAS_API_KEY:-set-your-key}
+OPENAI_HOST: ${MAAS_URL:-https://your-maas-route/prelude-maas/gemma4}
+OPENAI_BASE_PATH: v1/chat/completions
+model: gemma4
 
 extensions:
   - type: builtin

@@ -14,11 +14,13 @@ components:
         - name: GOOSE_PROVIDER
           value: openai
         - name: GOOSE_MODEL
-          value: gemini/models/gemini-2.5-flash
-        - name: OPENAI_BASE_URL
-          value: ${LLAMASTACK_URL:-https://your-llamastack-route/v1}
+          value: gemma4
+        - name: OPENAI_HOST
+          value: ${MAAS_URL:-https://your-maas-route/prelude-maas/gemma4}
+        - name: OPENAI_BASE_PATH
+          value: v1/chat/completions
         - name: OPENAI_API_KEY
-          value: no-key-needed
+          value: ${MAAS_API_KEY:-set-your-key}
         - name: GOOSE_MODE
           value: auto
         - name: GOOSE_CONTEXT_STRATEGY
